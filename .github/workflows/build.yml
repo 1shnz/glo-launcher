@@ -1,0 +1,40 @@
+
+name: Build Goldline Online
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract Goldline source
+        shell: pwsh
+        run: Expand-Archive -Path "Goldline-Source-GitHub.zip" -DestinationPath "source"
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: source
+
+      - name: Build single EXE
+        run: npm run build:portable
+        working-directory: source
+
+      - name: Upload final EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Goldline-Online
+          path: source/dist/Goldline-Online.exe
+          if-no-files-found: error
